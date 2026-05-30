@@ -20,7 +20,7 @@ export const staffTable = pgTable("staff", {
   githubUrl: text("github_url"),
   websiteUrl: text("website_url"),
   sortOrder: integer("sort_order").notNull().default(0),
-  // Portal credentials (set by leadership)
+  isSpotlight: boolean("is_spotlight").notNull().default(false),
   portalUsername: text("portal_username").unique(),
   passwordHash: text("password_hash"),
   portalEnabled: boolean("portal_enabled").notNull().default(false),

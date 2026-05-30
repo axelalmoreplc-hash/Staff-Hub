@@ -55,7 +55,7 @@ function DashboardContent({ staff }: { staff: PortalSession }) {
 
   const handleLogout = () => {
     logout.mutate(
-      {},
+      undefined,
       {
         onSettled: () => {
           queryClient.removeQueries({ queryKey: getPortalMeQueryKey() });

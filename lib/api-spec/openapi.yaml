@@ -2,17 +2,15 @@ openapi: 3.1.0
 info:
   title: Api
   version: 0.1.0
-  description: Staff Directory API
+  description: Macco's Restaurant API
 servers:
   - url: /api
-    description: Base API path
 tags:
   - name: health
-    description: Health operations
   - name: staff
-    description: Staff member operations
   - name: portal
-    description: Staff portal authentication
+  - name: announcements
+  - name: settings
 paths:
   /healthz:
     get:
@@ -135,6 +133,110 @@ paths:
               schema:
                 $ref: "#/components/schemas/StaffStats"
 
+  /announcements:
+    get:
+      operationId: listAnnouncements
+      tags: [announcements]
+      summary: List all announcements
+      responses:
+        "200":
+          description: List of announcements
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Announcement"
+    post:
+      operationId: createAnnouncement
+      tags: [announcements]
+      summary: Create an announcement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnnouncementInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+
+  /announcements/{id}:
+    patch:
+      operationId: updateAnnouncement
+      tags: [announcements]
+      summary: Update an announcement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnnouncementInput"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Announcement"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteAnnouncement
+      tags: [announcements]
+      summary: Delete an announcement
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get all site settings
+      responses:
+        "200":
+          description: Settings map
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteSettings"
+    post:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update site settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SiteSettings"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SiteSettings"
+
   /portal/login:
     post:
       operationId: portalLogin
@@ -184,7 +286,7 @@ paths:
     post:
       operationId: portalSetPassword
       tags: [portal]
-      summary: Set portal credentials for a staff member (admin use)
+      summary: Set portal credentials for a staff member
       requestBody:
         required: true
         content:
@@ -201,15 +303,14 @@ components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
     StaffMember:
       type: object
-      required: [id, name, role, createdAt]
+      required: [id, name, role, createdAt, isSpotlight, portalEnabled]
       properties:
         id:
           type: integer
@@ -245,6 +346,8 @@ components:
           type: ["string", "null"]
         sortOrder:
           type: integer
+        isSpotlight:
+          type: boolean
         portalUsername:
           type: ["string", "null"]
         portalEnabled:
@@ -290,6 +393,8 @@ components:
           type: string
         sortOrder:
           type: integer
+        isSpotlight:
+          type: boolean
 
     StaffUpdate:
       type: object
@@ -328,6 +433,8 @@ components:
           type: string
         sortOrder:
           type: integer
+        isSpotlight:
+          type: boolean
 
     StaffStats:
       type: object
@@ -345,6 +452,57 @@ components:
                 type: string
               count:
                 type: integer
+
+    Announcement:
+      type: object
+      required: [id, title, content, type, pinned, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        type:
+          type: string
+        pinned:
+          type: boolean
+        createdAt:
+          type: string
+
+    AnnouncementInput:
+      type: object
+      required: [title, content]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        content:
+          type: string
+          minLength: 1
+        type:
+          type: string
+          enum: [announcement, update, hiring, event]
+        pinned:
+          type: boolean
+
+    SiteSettings:
+      type: object
+      properties:
+        site_name:
+          type: string
+        discord_invite_url:
+          type: string
+        roblox_group_url:
+          type: string
+        tagline:
+          type: string
+        description:
+          type: string
+        hiring_open:
+          type: string
+        hiring_description:
+          type: string
 
     PortalLoginInput:
       type: object

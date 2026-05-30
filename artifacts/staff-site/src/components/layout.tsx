@@ -1,6 +1,6 @@
 import React from "react";
 import { Link } from "wouter";
-import { Users, Shield, ShieldCheck } from "lucide-react";
+import { Users, Shield, ShieldCheck, LogIn } from "lucide-react";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -20,14 +20,18 @@ export default function Layout({ children }: LayoutProps) {
             </span>
           </Link>
           
-          <nav className="flex items-center gap-6">
-            <Link href="/" className="text-sm font-medium text-muted-foreground hover:text-white transition-colors flex items-center gap-2">
+          <nav className="flex items-center gap-5">
+            <Link href="/" className="text-sm font-medium text-muted-foreground hover:text-white transition-colors flex items-center gap-1.5">
               <Users className="w-4 h-4" />
               <span className="hidden sm:inline">Directory</span>
             </Link>
-            <Link href="/admin" className="text-sm font-medium text-muted-foreground hover:text-white transition-colors flex items-center gap-2">
+            <Link href="/admin" className="text-sm font-medium text-muted-foreground hover:text-white transition-colors flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4" />
               <span className="hidden sm:inline">Admin</span>
+            </Link>
+            <Link href="/portal" className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors flex items-center gap-1.5 border border-primary/30 rounded-full px-3 py-1 bg-primary/10 hover:bg-primary/20">
+              <LogIn className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Staff Portal</span>
             </Link>
           </nav>
         </div>

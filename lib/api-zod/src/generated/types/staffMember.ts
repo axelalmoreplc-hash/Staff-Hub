@@ -11,6 +11,10 @@ export interface StaffMember {
   name: string;
   role: string;
   /** @nullable */
+  department?: string | null;
+  /** @nullable */
+  departmentRole?: string | null;
+  /** @nullable */
   bio?: string | null;
   /** @nullable */
   avatarUrl?: string | null;
@@ -33,5 +37,8 @@ export interface StaffMember {
   /** @nullable */
   websiteUrl?: string | null;
   sortOrder?: number;
+  /** @nullable */
+  portalUsername?: string | null;
+  portalEnabled?: boolean;
   createdAt: string;
 }

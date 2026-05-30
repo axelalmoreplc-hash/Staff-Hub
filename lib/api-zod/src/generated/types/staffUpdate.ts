@@ -11,6 +11,8 @@ export interface StaffUpdate {
   name?: string;
   /** @minLength 1 */
   role?: string;
+  department?: string;
+  departmentRole?: string;
   bio?: string;
   avatarUrl?: string;
   discordUsername?: string;

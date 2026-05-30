@@ -11,6 +11,8 @@ export interface StaffInput {
   name: string;
   /** @minLength 1 */
   role: string;
+  department?: string;
+  departmentRole?: string;
   bio?: string;
   avatarUrl?: string;
   discordUsername?: string;

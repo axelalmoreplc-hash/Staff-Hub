@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod/v4";
 
@@ -6,6 +6,8 @@ export const staffTable = pgTable("staff", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   role: text("role").notNull(),
+  department: text("department"),
+  departmentRole: text("department_role"),
   bio: text("bio"),
   avatarUrl: text("avatar_url"),
   discordUsername: text("discord_username"),
@@ -18,6 +20,10 @@ export const staffTable = pgTable("staff", {
   githubUrl: text("github_url"),
   websiteUrl: text("website_url"),
   sortOrder: integer("sort_order").notNull().default(0),
+  // Portal credentials (set by leadership)
+  portalUsername: text("portal_username").unique(),
+  passwordHash: text("password_hash"),
+  portalEnabled: boolean("portal_enabled").notNull().default(false),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

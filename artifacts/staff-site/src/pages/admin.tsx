@@ -5,6 +5,7 @@ import {
   useCreateStaff,
   useUpdateStaff,
   useDeleteStaff,
+  usePortalSetPassword,
   getListStaffQueryKey,
   getGetStaffStatsQueryKey,
   type StaffMember,
@@ -16,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
   DialogContent,
@@ -34,7 +36,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Pencil, Trash2, ShieldAlert, Users } from "lucide-react";
+import {
+  Plus, Pencil, Trash2, ShieldAlert, Users, Key, Building2, Eye, EyeOff,
+} from "lucide-react";
 import { FaDiscord } from "react-icons/fa";
 import { SiRoblox } from "react-icons/si";
 
@@ -43,6 +47,8 @@ type FormData = Omit<StaffInput, "sortOrder"> & { sortOrder: string };
 const emptyForm: FormData = {
   name: "",
   role: "",
+  department: "",
+  departmentRole: "",
   bio: "",
   avatarUrl: "",
   discordUsername: "",
@@ -61,6 +67,8 @@ function memberToForm(m: StaffMember): FormData {
   return {
     name: m.name,
     role: m.role,
+    department: m.department ?? "",
+    departmentRole: m.departmentRole ?? "",
     bio: m.bio ?? "",
     avatarUrl: m.avatarUrl ?? "",
     discordUsername: m.discordUsername ?? "",
@@ -81,6 +89,8 @@ function formToInput(f: FormData): StaffInput {
   return {
     name: f.name.trim(),
     role: f.role.trim(),
+    department: clean(f.department ?? ""),
+    departmentRole: clean(f.departmentRole ?? ""),
     bio: clean(f.bio ?? ""),
     avatarUrl: clean(f.avatarUrl ?? ""),
     discordUsername: clean(f.discordUsername ?? ""),
@@ -106,6 +116,8 @@ function FormField({ label, id, children }: { label: string; id: string; childre
     </div>
   );
 }
+
+// ── Staff Add/Edit Form ──────────────────────────────────────────────────────
 
 interface StaffFormProps {
   open: boolean;
@@ -176,6 +188,22 @@ function StaffForm({ open, onClose, editing }: StaffFormProps) {
               <Input id="role" value={form.role} onChange={set("role")} placeholder="e.g. Moderator" className="bg-background border-white/10" required />
             </FormField>
           </div>
+
+          {/* Department */}
+          <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 space-y-3">
+            <div className="flex items-center gap-2 text-primary text-sm font-semibold">
+              <Building2 className="w-4 h-4" /> Department
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Department Name" id="department">
+                <Input id="department" value={form.department} onChange={set("department")} placeholder="e.g. Moderation" className="bg-background border-white/10" />
+              </FormField>
+              <FormField label="Department Role" id="departmentRole">
+                <Input id="departmentRole" value={form.departmentRole} onChange={set("departmentRole")} placeholder="e.g. Head Moderator" className="bg-background border-white/10" />
+              </FormField>
+            </div>
+          </div>
+
           <FormField label="Bio" id="bio">
             <Textarea id="bio" value={form.bio} onChange={set("bio")} placeholder="Short bio..." rows={3} className="bg-background border-white/10 resize-none" />
           </FormField>
@@ -239,9 +267,7 @@ function StaffForm({ open, onClose, editing }: StaffFormProps) {
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose} className="border-white/10">
-              Cancel
-            </Button>
+            <Button type="button" variant="outline" onClick={onClose} className="border-white/10">Cancel</Button>
             <Button type="submit" disabled={isPending} className="bg-primary text-white">
               {isPending ? "Saving..." : editing ? "Save Changes" : "Add Member"}
             </Button>
@@ -252,6 +278,116 @@ function StaffForm({ open, onClose, editing }: StaffFormProps) {
   );
 }
 
+// ── Portal Credentials Dialog ────────────────────────────────────────────────
+
+interface PortalCredDialogProps {
+  member: StaffMember | null;
+  onClose: () => void;
+}
+
+function PortalCredDialog({ member, onClose }: PortalCredDialogProps) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const setPassword = usePortalSetPassword();
+  const [username, setUsername] = useState(member?.portalUsername ?? "");
+  const [password, setPassword2] = useState("");
+  const [showPw, setShowPw] = useState(false);
+
+  React.useEffect(() => {
+    if (member) {
+      setUsername(member.portalUsername ?? "");
+      setPassword2("");
+    }
+  }, [member]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!member) return;
+    if (!username.trim()) {
+      toast({ title: "Username required", variant: "destructive" });
+      return;
+    }
+    if (password.length < 6) {
+      toast({ title: "Password must be at least 6 characters", variant: "destructive" });
+      return;
+    }
+    setPassword.mutate(
+      { data: { staffId: member.id, username: username.trim(), password } },
+      {
+        onSuccess: () => {
+          queryClient.invalidateQueries({ queryKey: getListStaffQueryKey() });
+          toast({ title: "Portal credentials set", description: `${member.name} can now log in to the portal.` });
+          onClose();
+        },
+        onError: () => toast({ title: "Failed to set credentials", variant: "destructive" }),
+      }
+    );
+  };
+
+  return (
+    <Dialog open={!!member} onOpenChange={(v) => !v && onClose()}>
+      <DialogContent className="max-w-sm bg-card border-white/10">
+        <DialogHeader>
+          <DialogTitle className="text-white flex items-center gap-2">
+            <Key className="w-4 h-4 text-primary" />
+            Set Portal Credentials
+          </DialogTitle>
+        </DialogHeader>
+        {member && (
+          <form onSubmit={handleSubmit} className="space-y-5 pt-1">
+            <p className="text-sm text-muted-foreground">
+              Assign a username and password so <span className="text-white font-semibold">{member.name}</span> can log in to the Staff Portal.
+            </p>
+            <FormField label="Portal Username" id="pUsername">
+              <Input
+                id="pUsername"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="e.g. alex.johnson"
+                className="bg-background border-white/10"
+                required
+              />
+            </FormField>
+            <FormField label="Password" id="pPassword">
+              <div className="relative">
+                <Input
+                  id="pPassword"
+                  type={showPw ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword2(e.target.value)}
+                  placeholder="Min. 6 characters"
+                  className="bg-background border-white/10 pr-10"
+                  required
+                  minLength={6}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-white transition-colors"
+                  tabIndex={-1}
+                >
+                  {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </FormField>
+            <p className="text-xs text-muted-foreground/60 leading-relaxed">
+              Share these credentials securely with the staff member. They can log in at <span className="text-primary">/portal</span>. You can reset credentials anytime.
+            </p>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={onClose} className="border-white/10">Cancel</Button>
+              <Button type="submit" disabled={setPassword.isPending} className="bg-primary text-white">
+                {setPassword.isPending ? "Saving..." : "Save Credentials"}
+              </Button>
+            </DialogFooter>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ── Main Admin Page ──────────────────────────────────────────────────────────
+
 export default function Admin() {
   const { data: staff, isLoading } = useListStaff();
   const deleteStaff = useDeleteStaff();
@@ -260,6 +396,7 @@ export default function Admin() {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<StaffMember | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [portalMember, setPortalMember] = useState<StaffMember | null>(null);
 
   const openAdd = () => { setEditing(null); setFormOpen(true); };
   const openEdit = (m: StaffMember) => { setEditing(m); setFormOpen(true); };
@@ -287,7 +424,7 @@ export default function Admin() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-white">Admin Panel</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Add, edit, or remove staff members from the public directory.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Add, edit, remove staff, and manage portal access credentials.</p>
         </div>
         <Button onClick={openAdd} className="bg-primary text-white hover:bg-primary/90 shrink-0">
           <Plus className="w-4 h-4 mr-2" /> Add Member
@@ -312,19 +449,44 @@ export default function Admin() {
                   <AvatarImage src={member.avatarUrl || undefined} alt={member.name} />
                   <AvatarFallback className="bg-primary/20 text-primary font-bold">{initials}</AvatarFallback>
                 </Avatar>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
+                <div className="flex-1 min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold text-white truncate">{member.name}</span>
+                    {member.portalEnabled && (
+                      <Badge variant="outline" className="border-primary/30 text-primary text-[10px] px-1.5 py-0 h-4 font-semibold">
+                        Portal Active
+                      </Badge>
+                    )}
                   </div>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <ShieldAlert className="w-3 h-3 text-primary" />
-                    <span className="text-xs text-muted-foreground truncate">{member.role}</span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-1">
+                      <ShieldAlert className="w-3 h-3 text-primary" />
+                      <span className="text-xs text-muted-foreground">{member.role}</span>
+                    </div>
+                    {member.department && (
+                      <div className="flex items-center gap-1">
+                        <Building2 className="w-3 h-3 text-muted-foreground" />
+                        <span className="text-xs text-muted-foreground">{member.department}</span>
+                        {member.departmentRole && (
+                          <span className="text-xs text-muted-foreground/60">· {member.departmentRole}</span>
+                        )}
+                      </div>
+                    )}
                   </div>
                   {member.bio && (
-                    <p className="text-xs text-muted-foreground/70 truncate mt-0.5">{member.bio}</p>
+                    <p className="text-xs text-muted-foreground/60 truncate">{member.bio}</p>
                   )}
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1 shrink-0">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setPortalMember(member)}
+                    className="text-muted-foreground hover:text-primary h-8 w-8"
+                    title="Set portal credentials"
+                  >
+                    <Key className="w-4 h-4" />
+                  </Button>
                   <Button variant="ghost" size="icon" onClick={() => openEdit(member)} className="text-muted-foreground hover:text-white h-8 w-8">
                     <Pencil className="w-4 h-4" />
                   </Button>
@@ -349,10 +511,9 @@ export default function Admin() {
         </div>
       )}
 
-      {/* Staff form dialog */}
       <StaffForm open={formOpen} onClose={closeForm} editing={editing} />
+      <PortalCredDialog member={portalMember} onClose={() => setPortalMember(null)} />
 
-      {/* Delete confirm */}
       <AlertDialog open={deletingId !== null} onOpenChange={(v) => !v && setDeletingId(null)}>
         <AlertDialogContent className="bg-card border-white/10">
           <AlertDialogHeader>

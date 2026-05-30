@@ -6,20 +6,31 @@ import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
 import Admin from "@/pages/admin";
 import StaffProfile from "@/pages/staff-profile";
+import PortalLogin from "@/pages/portal-login";
+import PortalDashboard from "@/pages/portal-dashboard";
 import Layout from "@/components/layout";
 
 const queryClient = new QueryClient();
 
 function Router() {
   return (
-    <Layout>
-      <Switch>
-        <Route path="/" component={Home} />
-        <Route path="/admin" component={Admin} />
-        <Route path="/staff/:id" component={StaffProfile} />
-        <Route component={NotFound} />
-      </Switch>
-    </Layout>
+    <Switch>
+      {/* Portal routes — no shared layout (they have their own chrome) */}
+      <Route path="/portal" component={PortalLogin} />
+      <Route path="/portal/dashboard" component={PortalDashboard} />
+
+      {/* Main site routes */}
+      <Route>
+        <Layout>
+          <Switch>
+            <Route path="/" component={Home} />
+            <Route path="/admin" component={Admin} />
+            <Route path="/staff/:id" component={StaffProfile} />
+            <Route component={NotFound} />
+          </Switch>
+        </Layout>
+      </Route>
+    </Switch>
   );
 }
 

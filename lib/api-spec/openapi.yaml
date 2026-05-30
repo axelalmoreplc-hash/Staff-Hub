@@ -11,13 +11,14 @@ tags:
     description: Health operations
   - name: staff
     description: Staff member operations
+  - name: portal
+    description: Staff portal authentication
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -134,6 +135,68 @@ paths:
               schema:
                 $ref: "#/components/schemas/StaffStats"
 
+  /portal/login:
+    post:
+      operationId: portalLogin
+      tags: [portal]
+      summary: Log in to the staff portal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PortalLoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalSession"
+        "401":
+          description: Invalid credentials
+
+  /portal/logout:
+    post:
+      operationId: portalLogout
+      tags: [portal]
+      summary: Log out of the staff portal
+      responses:
+        "200":
+          description: Logged out
+
+  /portal/me:
+    get:
+      operationId: portalMe
+      tags: [portal]
+      summary: Get current portal session
+      responses:
+        "200":
+          description: Current staff member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortalSession"
+        "401":
+          description: Not authenticated
+
+  /portal/set-password:
+    post:
+      operationId: portalSetPassword
+      tags: [portal]
+      summary: Set portal credentials for a staff member (admin use)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SetPasswordInput"
+      responses:
+        "200":
+          description: Credentials set
+        "404":
+          description: Staff member not found
+
 components:
   schemas:
     HealthStatus:
@@ -154,6 +217,10 @@ components:
           type: string
         role:
           type: string
+        department:
+          type: ["string", "null"]
+        departmentRole:
+          type: ["string", "null"]
         bio:
           type: ["string", "null"]
         avatarUrl:
@@ -178,6 +245,10 @@ components:
           type: ["string", "null"]
         sortOrder:
           type: integer
+        portalUsername:
+          type: ["string", "null"]
+        portalEnabled:
+          type: boolean
         createdAt:
           type: string
 
@@ -191,6 +262,10 @@ components:
         role:
           type: string
           minLength: 1
+        department:
+          type: string
+        departmentRole:
+          type: string
         bio:
           type: string
         avatarUrl:
@@ -225,6 +300,10 @@ components:
         role:
           type: string
           minLength: 1
+        department:
+          type: string
+        departmentRole:
+          type: string
         bio:
           type: string
         avatarUrl:
@@ -266,3 +345,66 @@ components:
                 type: string
               count:
                 type: integer
+
+    PortalLoginInput:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    PortalSession:
+      type: object
+      required: [id, name, role, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+        department:
+          type: ["string", "null"]
+        departmentRole:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        discordUsername:
+          type: ["string", "null"]
+        discordUrl:
+          type: ["string", "null"]
+        robloxUsername:
+          type: ["string", "null"]
+        robloxUrl:
+          type: ["string", "null"]
+        twitterUrl:
+          type: ["string", "null"]
+        youtubeUrl:
+          type: ["string", "null"]
+        twitchUrl:
+          type: ["string", "null"]
+        githubUrl:
+          type: ["string", "null"]
+        websiteUrl:
+          type: ["string", "null"]
+        portalUsername:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    SetPasswordInput:
+      type: object
+      required: [staffId, username, password]
+      properties:
+        staffId:
+          type: integer
+        username:
+          type: string
+          minLength: 1
+        password:
+          type: string
+          minLength: 6

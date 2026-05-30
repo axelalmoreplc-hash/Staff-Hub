@@ -14,6 +14,10 @@ export interface StaffMember {
   name: string;
   role: string;
   /** @nullable */
+  department?: string | null;
+  /** @nullable */
+  departmentRole?: string | null;
+  /** @nullable */
   bio?: string | null;
   /** @nullable */
   avatarUrl?: string | null;
@@ -36,6 +40,9 @@ export interface StaffMember {
   /** @nullable */
   websiteUrl?: string | null;
   sortOrder?: number;
+  /** @nullable */
+  portalUsername?: string | null;
+  portalEnabled?: boolean;
   createdAt: string;
 }
 
@@ -44,6 +51,8 @@ export interface StaffInput {
   name: string;
   /** @minLength 1 */
   role: string;
+  department?: string;
+  departmentRole?: string;
   bio?: string;
   avatarUrl?: string;
   discordUsername?: string;
@@ -63,6 +72,8 @@ export interface StaffUpdate {
   name?: string;
   /** @minLength 1 */
   role?: string;
+  department?: string;
+  departmentRole?: string;
   bio?: string;
   avatarUrl?: string;
   discordUsername?: string;
@@ -85,5 +96,53 @@ export type StaffStatsRoleBreakdownItem = {
 export interface StaffStats {
   total: number;
   roleBreakdown: StaffStatsRoleBreakdownItem[];
+}
+
+export interface PortalLoginInput {
+  username: string;
+  password: string;
+}
+
+export interface PortalSession {
+  id: number;
+  name: string;
+  role: string;
+  /** @nullable */
+  department?: string | null;
+  /** @nullable */
+  departmentRole?: string | null;
+  /** @nullable */
+  bio?: string | null;
+  /** @nullable */
+  avatarUrl?: string | null;
+  /** @nullable */
+  discordUsername?: string | null;
+  /** @nullable */
+  discordUrl?: string | null;
+  /** @nullable */
+  robloxUsername?: string | null;
+  /** @nullable */
+  robloxUrl?: string | null;
+  /** @nullable */
+  twitterUrl?: string | null;
+  /** @nullable */
+  youtubeUrl?: string | null;
+  /** @nullable */
+  twitchUrl?: string | null;
+  /** @nullable */
+  githubUrl?: string | null;
+  /** @nullable */
+  websiteUrl?: string | null;
+  /** @nullable */
+  portalUsername?: string | null;
+  createdAt: string;
+}
+
+export interface SetPasswordInput {
+  staffId: number;
+  /** @minLength 1 */
+  username: string;
+  /** @minLength 6 */
+  password: string;
 }
 

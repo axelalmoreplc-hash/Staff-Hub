@@ -7,6 +7,9 @@
  */
 
 export * from './healthStatus';
+export * from './portalLoginInput';
+export * from './portalSession';
+export * from './setPasswordInput';
 export * from './staffInput';
 export * from './staffMember';
 export * from './staffStats';

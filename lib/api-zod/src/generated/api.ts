@@ -9,7 +9,6 @@ import * as zod from 'zod';
 
 
 /**
- * Returns server health status
  * @summary Health check
  */
 export const HealthCheckResponse = zod.object({
@@ -24,6 +23,8 @@ export const ListStaffResponseItem = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "role": zod.string(),
+  "department": zod.string().nullish(),
+  "departmentRole": zod.string().nullish(),
   "bio": zod.string().nullish(),
   "avatarUrl": zod.string().nullish(),
   "discordUsername": zod.string().nullish(),
@@ -36,6 +37,8 @@ export const ListStaffResponseItem = zod.object({
   "githubUrl": zod.string().nullish(),
   "websiteUrl": zod.string().nullish(),
   "sortOrder": zod.number().optional(),
+  "portalUsername": zod.string().nullish(),
+  "portalEnabled": zod.boolean().optional(),
   "createdAt": zod.string()
 })
 export const ListStaffResponse = zod.array(ListStaffResponseItem)
@@ -51,6 +54,8 @@ export const ListStaffResponse = zod.array(ListStaffResponseItem)
 export const CreateStaffBody = zod.object({
   "name": zod.string().min(1),
   "role": zod.string().min(1),
+  "department": zod.string().optional(),
+  "departmentRole": zod.string().optional(),
   "bio": zod.string().optional(),
   "avatarUrl": zod.string().optional(),
   "discordUsername": zod.string().optional(),
@@ -77,6 +82,8 @@ export const GetStaffResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "role": zod.string(),
+  "department": zod.string().nullish(),
+  "departmentRole": zod.string().nullish(),
   "bio": zod.string().nullish(),
   "avatarUrl": zod.string().nullish(),
   "discordUsername": zod.string().nullish(),
@@ -89,6 +96,8 @@ export const GetStaffResponse = zod.object({
   "githubUrl": zod.string().nullish(),
   "websiteUrl": zod.string().nullish(),
   "sortOrder": zod.number().optional(),
+  "portalUsername": zod.string().nullish(),
+  "portalEnabled": zod.boolean().optional(),
   "createdAt": zod.string()
 })
 
@@ -107,6 +116,8 @@ export const UpdateStaffParams = zod.object({
 export const UpdateStaffBody = zod.object({
   "name": zod.string().min(1).optional(),
   "role": zod.string().min(1).optional(),
+  "department": zod.string().optional(),
+  "departmentRole": zod.string().optional(),
   "bio": zod.string().optional(),
   "avatarUrl": zod.string().optional(),
   "discordUsername": zod.string().optional(),
@@ -125,6 +136,8 @@ export const UpdateStaffResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "role": zod.string(),
+  "department": zod.string().nullish(),
+  "departmentRole": zod.string().nullish(),
   "bio": zod.string().nullish(),
   "avatarUrl": zod.string().nullish(),
   "discordUsername": zod.string().nullish(),
@@ -137,6 +150,8 @@ export const UpdateStaffResponse = zod.object({
   "githubUrl": zod.string().nullish(),
   "websiteUrl": zod.string().nullish(),
   "sortOrder": zod.number().optional(),
+  "portalUsername": zod.string().nullish(),
+  "portalEnabled": zod.boolean().optional(),
   "createdAt": zod.string()
 })
 
@@ -158,6 +173,76 @@ export const GetStaffStatsResponse = zod.object({
   "role": zod.string(),
   "count": zod.number()
 }))
+})
+
+
+/**
+ * @summary Log in to the staff portal
+ */
+export const PortalLoginBody = zod.object({
+  "username": zod.string(),
+  "password": zod.string()
+})
+
+export const PortalLoginResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "role": zod.string(),
+  "department": zod.string().nullish(),
+  "departmentRole": zod.string().nullish(),
+  "bio": zod.string().nullish(),
+  "avatarUrl": zod.string().nullish(),
+  "discordUsername": zod.string().nullish(),
+  "discordUrl": zod.string().nullish(),
+  "robloxUsername": zod.string().nullish(),
+  "robloxUrl": zod.string().nullish(),
+  "twitterUrl": zod.string().nullish(),
+  "youtubeUrl": zod.string().nullish(),
+  "twitchUrl": zod.string().nullish(),
+  "githubUrl": zod.string().nullish(),
+  "websiteUrl": zod.string().nullish(),
+  "portalUsername": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Get current portal session
+ */
+export const PortalMeResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "role": zod.string(),
+  "department": zod.string().nullish(),
+  "departmentRole": zod.string().nullish(),
+  "bio": zod.string().nullish(),
+  "avatarUrl": zod.string().nullish(),
+  "discordUsername": zod.string().nullish(),
+  "discordUrl": zod.string().nullish(),
+  "robloxUsername": zod.string().nullish(),
+  "robloxUrl": zod.string().nullish(),
+  "twitterUrl": zod.string().nullish(),
+  "youtubeUrl": zod.string().nullish(),
+  "twitchUrl": zod.string().nullish(),
+  "githubUrl": zod.string().nullish(),
+  "websiteUrl": zod.string().nullish(),
+  "portalUsername": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
+ * @summary Set portal credentials for a staff member (admin use)
+ */
+
+export const portalSetPasswordBodyPasswordMin = 6;
+
+
+
+export const PortalSetPasswordBody = zod.object({
+  "staffId": zod.number(),
+  "username": zod.string().min(1),
+  "password": zod.string().min(portalSetPasswordBodyPasswordMin)
 })
 
 

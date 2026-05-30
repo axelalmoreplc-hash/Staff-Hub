@@ -1,15 +1,16 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Staff Directory API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: staff
+    description: Staff member operations
 paths:
   /healthz:
     get:
@@ -24,6 +25,115 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /staff:
+    get:
+      operationId: listStaff
+      tags: [staff]
+      summary: List all staff members
+      responses:
+        "200":
+          description: List of staff
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StaffMember"
+    post:
+      operationId: createStaff
+      tags: [staff]
+      summary: Add a new staff member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+        "400":
+          description: Bad request
+
+  /staff/{id}:
+    get:
+      operationId: getStaff
+      tags: [staff]
+      summary: Get a staff member by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Staff member
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateStaff
+      tags: [staff]
+      summary: Update a staff member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffMember"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteStaff
+      tags: [staff]
+      summary: Remove a staff member
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /staff/stats:
+    get:
+      operationId: getStaffStats
+      tags: [staff]
+      summary: Get staff statistics
+      responses:
+        "200":
+          description: Staff stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +144,125 @@ components:
       required:
         - status
 
+    StaffMember:
+      type: object
+      required: [id, name, role, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+        bio:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        discordUsername:
+          type: ["string", "null"]
+        discordUrl:
+          type: ["string", "null"]
+        robloxUsername:
+          type: ["string", "null"]
+        robloxUrl:
+          type: ["string", "null"]
+        twitterUrl:
+          type: ["string", "null"]
+        youtubeUrl:
+          type: ["string", "null"]
+        twitchUrl:
+          type: ["string", "null"]
+        githubUrl:
+          type: ["string", "null"]
+        websiteUrl:
+          type: ["string", "null"]
+        sortOrder:
+          type: integer
+        createdAt:
+          type: string
+
+    StaffInput:
+      type: object
+      required: [name, role]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        role:
+          type: string
+          minLength: 1
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+        discordUsername:
+          type: string
+        discordUrl:
+          type: string
+        robloxUsername:
+          type: string
+        robloxUrl:
+          type: string
+        twitterUrl:
+          type: string
+        youtubeUrl:
+          type: string
+        twitchUrl:
+          type: string
+        githubUrl:
+          type: string
+        websiteUrl:
+          type: string
+        sortOrder:
+          type: integer
+
+    StaffUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        role:
+          type: string
+          minLength: 1
+        bio:
+          type: string
+        avatarUrl:
+          type: string
+        discordUsername:
+          type: string
+        discordUrl:
+          type: string
+        robloxUsername:
+          type: string
+        robloxUrl:
+          type: string
+        twitterUrl:
+          type: string
+        youtubeUrl:
+          type: string
+        twitchUrl:
+          type: string
+        githubUrl:
+          type: string
+        websiteUrl:
+          type: string
+        sortOrder:
+          type: integer
+
+    StaffStats:
+      type: object
+      required: [total, roleBreakdown]
+      properties:
+        total:
+          type: integer
+        roleBreakdown:
+          type: array
+          items:
+            type: object
+            required: [role, count]
+            properties:
+              role:
+                type: string
+              count:
+                type: integer

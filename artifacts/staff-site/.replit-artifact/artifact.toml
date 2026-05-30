@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Staff Directory"
+version = "1.0.0"
+id = "artifacts/staff-site"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18204
+
+[services.development]
+run = "pnpm --filter @workspace/staff-site run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/staff-site", "run", "build" ]
+publicDir = "artifacts/staff-site/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18204"
+BASE_PATH = "/"

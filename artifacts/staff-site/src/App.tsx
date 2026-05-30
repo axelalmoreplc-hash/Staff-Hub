@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/not-found";
 import Home from "@/pages/home";
-import Admin from "@/pages/admin";
+import AdminGate from "@/pages/admin-gate";
 import StaffProfile from "@/pages/staff-profile";
 import PortalLogin from "@/pages/portal-login";
 import PortalDashboard from "@/pages/portal-dashboard";
@@ -24,7 +24,7 @@ function Router() {
         <Layout>
           <Switch>
             <Route path="/" component={Home} />
-            <Route path="/admin" component={Admin} />
+            <Route path="/admin" component={AdminGate} />
             <Route path="/staff/:id" component={StaffProfile} />
             <Route component={NotFound} />
           </Switch>

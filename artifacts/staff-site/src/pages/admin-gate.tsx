@@ -32,8 +32,8 @@ async function logoutFn(): Promise<void> {
   await fetch("/api/auth/admin/logout", { method: "POST" });
 }
 
-function DiscordLoginPage({ errorKey }: { errorKey?: string }) {
-  const errorMsg = errorKey ? ERROR_MESSAGES[errorKey] : null;
+function DiscordLoginPage({ errorKey, errorDetail }: { errorKey?: string; errorDetail?: string }) {
+  const errorMsg = errorKey ? (ERROR_MESSAGES[errorKey] ?? `Unknown error: ${errorKey}`) : null;
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] text-center space-y-6 px-4">
       <div className="w-16 h-16 rounded-2xl bg-[#5865F2]/20 border border-[#5865F2]/30 flex items-center justify-center">
@@ -47,9 +47,14 @@ function DiscordLoginPage({ errorKey }: { errorKey?: string }) {
         </p>
       </div>
       {errorMsg && (
-        <div className="flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive max-w-sm text-left">
-          <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />
-          <span>{errorMsg}</span>
+        <div className="flex flex-col items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive max-w-sm text-left">
+          <div className="flex items-start gap-3">
+            <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />
+            <span>{errorMsg}</span>
+          </div>
+          {errorDetail && (
+            <p className="text-xs text-destructive/70 font-mono pl-7 break-all">{errorDetail}</p>
+          )}
         </div>
       )}
       <Button
@@ -73,6 +78,7 @@ export default function AdminGate() {
   const search = useSearch();
   const params = new URLSearchParams(search);
   const errorKey = params.get("error") ?? undefined;
+  const errorDetail = params.get("detail") ?? undefined;
 
   const queryClient = useQueryClient();
   const { data: session, isLoading } = useQuery({
@@ -99,7 +105,7 @@ export default function AdminGate() {
   }
 
   if (!session) {
-    return <DiscordLoginPage errorKey={errorKey} />;
+    return <DiscordLoginPage errorKey={errorKey} errorDetail={errorDetail} />;
   }
 
   return (

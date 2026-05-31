@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
 import { db, adminAllowlistTable } from "@workspace/db";
+import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
 const DISCORD_API = "https://discord.com/api/v10";
@@ -65,15 +66,22 @@ router.get("/auth/discord/callback", async (req, res): Promise<void> => {
   }
 
   // Exchange code for token
+  const redirectUri = getRedirectUri();
+  logger.info({ redirectUri }, "Discord token exchange starting");
   const tokenRes = await fetch(`${DISCORD_API}/oauth2/token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({
       client_id: clientId, client_secret: clientSecret,
-      grant_type: "authorization_code", code, redirect_uri: getRedirectUri(),
+      grant_type: "authorization_code", code, redirect_uri: redirectUri,
     }),
   });
-  if (!tokenRes.ok) { res.redirect("/admin?error=token_exchange_failed"); return; }
+  if (!tokenRes.ok) {
+    const body = await tokenRes.text();
+    logger.error({ status: tokenRes.status, body, redirectUri }, "Discord token exchange failed");
+    res.redirect(`/admin?error=token_exchange_failed&detail=${encodeURIComponent(body)}`);
+    return;
+  }
   const { access_token: accessToken } = (await tokenRes.json()) as { access_token: string };
 
   // Get user identity

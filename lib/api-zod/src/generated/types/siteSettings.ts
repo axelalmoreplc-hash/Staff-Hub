@@ -14,4 +14,9 @@ export interface SiteSettings {
   description?: string;
   hiring_open?: string;
   hiring_description?: string;
+  staff_handbook_url?: string;
+  training_guide_url?: string;
+  rulebook_url?: string;
+  discord_staff_url?: string;
+  application_form_url?: string;
 }

@@ -24,6 +24,14 @@ export const staffTable = pgTable("staff", {
   portalUsername: text("portal_username").unique(),
   passwordHash: text("password_hash"),
   portalEnabled: boolean("portal_enabled").notNull().default(false),
+  // Stats
+  shiftsCompleted: integer("shifts_completed").notNull().default(0),
+  trainingsCompleted: integer("trainings_completed").notNull().default(0),
+  awardsEarned: integer("awards_earned").notNull().default(0),
+  warningCount: integer("warning_count").notNull().default(0),
+  // Profile extras
+  timezone: text("timezone"),
+  favoriteRole: text("favorite_role"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

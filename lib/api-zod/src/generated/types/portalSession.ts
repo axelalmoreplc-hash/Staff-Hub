@@ -38,5 +38,14 @@ export interface PortalSession {
   websiteUrl?: string | null;
   /** @nullable */
   portalUsername?: string | null;
+  shiftsCompleted: number;
+  trainingsCompleted: number;
+  awardsEarned: number;
+  warningCount: number;
+  /** @nullable */
+  timezone?: string | null;
+  /** @nullable */
+  favoriteRole?: string | null;
+  isSpotlight?: boolean;
   createdAt: string;
 }

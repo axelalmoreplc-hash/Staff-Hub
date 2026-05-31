@@ -40,6 +40,12 @@ export const ListStaffResponseItem = zod.object({
   "isSpotlight": zod.boolean(),
   "portalUsername": zod.string().nullish(),
   "portalEnabled": zod.boolean(),
+  "shiftsCompleted": zod.number(),
+  "trainingsCompleted": zod.number(),
+  "awardsEarned": zod.number(),
+  "warningCount": zod.number(),
+  "timezone": zod.string().nullish(),
+  "favoriteRole": zod.string().nullish(),
   "createdAt": zod.string()
 })
 export const ListStaffResponse = zod.array(ListStaffResponseItem)
@@ -69,7 +75,13 @@ export const CreateStaffBody = zod.object({
   "githubUrl": zod.string().optional(),
   "websiteUrl": zod.string().optional(),
   "sortOrder": zod.number().optional(),
-  "isSpotlight": zod.boolean().optional()
+  "isSpotlight": zod.boolean().optional(),
+  "shiftsCompleted": zod.number().optional(),
+  "trainingsCompleted": zod.number().optional(),
+  "awardsEarned": zod.number().optional(),
+  "warningCount": zod.number().optional(),
+  "timezone": zod.string().optional(),
+  "favoriteRole": zod.string().optional()
 })
 
 
@@ -101,6 +113,12 @@ export const GetStaffResponse = zod.object({
   "isSpotlight": zod.boolean(),
   "portalUsername": zod.string().nullish(),
   "portalEnabled": zod.boolean(),
+  "shiftsCompleted": zod.number(),
+  "trainingsCompleted": zod.number(),
+  "awardsEarned": zod.number(),
+  "warningCount": zod.number(),
+  "timezone": zod.string().nullish(),
+  "favoriteRole": zod.string().nullish(),
   "createdAt": zod.string()
 })
 
@@ -133,7 +151,13 @@ export const UpdateStaffBody = zod.object({
   "githubUrl": zod.string().optional(),
   "websiteUrl": zod.string().optional(),
   "sortOrder": zod.number().optional(),
-  "isSpotlight": zod.boolean().optional()
+  "isSpotlight": zod.boolean().optional(),
+  "shiftsCompleted": zod.number().optional(),
+  "trainingsCompleted": zod.number().optional(),
+  "awardsEarned": zod.number().optional(),
+  "warningCount": zod.number().optional(),
+  "timezone": zod.string().optional(),
+  "favoriteRole": zod.string().optional()
 })
 
 export const UpdateStaffResponse = zod.object({
@@ -157,6 +181,12 @@ export const UpdateStaffResponse = zod.object({
   "isSpotlight": zod.boolean(),
   "portalUsername": zod.string().nullish(),
   "portalEnabled": zod.boolean(),
+  "shiftsCompleted": zod.number(),
+  "trainingsCompleted": zod.number(),
+  "awardsEarned": zod.number(),
+  "warningCount": zod.number(),
+  "timezone": zod.string().nullish(),
+  "favoriteRole": zod.string().nullish(),
   "createdAt": zod.string()
 })
 
@@ -256,7 +286,12 @@ export const GetSettingsResponse = zod.object({
   "tagline": zod.string().optional(),
   "description": zod.string().optional(),
   "hiring_open": zod.string().optional(),
-  "hiring_description": zod.string().optional()
+  "hiring_description": zod.string().optional(),
+  "staff_handbook_url": zod.string().optional(),
+  "training_guide_url": zod.string().optional(),
+  "rulebook_url": zod.string().optional(),
+  "discord_staff_url": zod.string().optional(),
+  "application_form_url": zod.string().optional()
 })
 
 
@@ -270,7 +305,12 @@ export const UpdateSettingsBody = zod.object({
   "tagline": zod.string().optional(),
   "description": zod.string().optional(),
   "hiring_open": zod.string().optional(),
-  "hiring_description": zod.string().optional()
+  "hiring_description": zod.string().optional(),
+  "staff_handbook_url": zod.string().optional(),
+  "training_guide_url": zod.string().optional(),
+  "rulebook_url": zod.string().optional(),
+  "discord_staff_url": zod.string().optional(),
+  "application_form_url": zod.string().optional()
 })
 
 export const UpdateSettingsResponse = zod.object({
@@ -280,7 +320,12 @@ export const UpdateSettingsResponse = zod.object({
   "tagline": zod.string().optional(),
   "description": zod.string().optional(),
   "hiring_open": zod.string().optional(),
-  "hiring_description": zod.string().optional()
+  "hiring_description": zod.string().optional(),
+  "staff_handbook_url": zod.string().optional(),
+  "training_guide_url": zod.string().optional(),
+  "rulebook_url": zod.string().optional(),
+  "discord_staff_url": zod.string().optional(),
+  "application_form_url": zod.string().optional()
 })
 
 
@@ -310,6 +355,13 @@ export const PortalLoginResponse = zod.object({
   "githubUrl": zod.string().nullish(),
   "websiteUrl": zod.string().nullish(),
   "portalUsername": zod.string().nullish(),
+  "shiftsCompleted": zod.number(),
+  "trainingsCompleted": zod.number(),
+  "awardsEarned": zod.number(),
+  "warningCount": zod.number(),
+  "timezone": zod.string().nullish(),
+  "favoriteRole": zod.string().nullish(),
+  "isSpotlight": zod.boolean().optional(),
   "createdAt": zod.string()
 })
 
@@ -335,6 +387,13 @@ export const PortalMeResponse = zod.object({
   "githubUrl": zod.string().nullish(),
   "websiteUrl": zod.string().nullish(),
   "portalUsername": zod.string().nullish(),
+  "shiftsCompleted": zod.number(),
+  "trainingsCompleted": zod.number(),
+  "awardsEarned": zod.number(),
+  "warningCount": zod.number(),
+  "timezone": zod.string().nullish(),
+  "favoriteRole": zod.string().nullish(),
+  "isSpotlight": zod.boolean().optional(),
   "createdAt": zod.string()
 })
 
@@ -351,6 +410,64 @@ export const PortalSetPasswordBody = zod.object({
   "staffId": zod.number(),
   "username": zod.string().min(1),
   "password": zod.string().min(portalSetPasswordBodyPasswordMin)
+})
+
+
+/**
+ * @summary List upcoming events
+ */
+export const PortalListEventsResponseItem = zod.object({
+  "id": zod.number(),
+  "title": zod.string(),
+  "description": zod.string().nullish(),
+  "type": zod.string(),
+  "startAt": zod.string(),
+  "endAt": zod.string().nullish(),
+  "location": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const PortalListEventsResponse = zod.array(PortalListEventsResponseItem)
+
+
+/**
+ * @summary Get staff recognition (spotlight members)
+ */
+export const PortalRecognitionResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "role": zod.string(),
+  "department": zod.string().nullish(),
+  "avatarUrl": zod.string().nullish(),
+  "isSpotlight": zod.boolean().optional(),
+  "awardsEarned": zod.number().optional()
+})
+export const PortalRecognitionResponse = zod.array(PortalRecognitionResponseItem)
+
+
+/**
+ * @summary Get current staff member's submitted requests
+ */
+export const PortalMyRequestsResponseItem = zod.object({
+  "id": zod.number(),
+  "staffId": zod.number(),
+  "type": zod.string(),
+  "message": zod.string(),
+  "status": zod.string(),
+  "createdAt": zod.string()
+})
+export const PortalMyRequestsResponse = zod.array(PortalMyRequestsResponseItem)
+
+
+/**
+ * @summary Submit a staff request (LOA, promotion, issue)
+ */
+export const portalSubmitRequestBodyMessageMin = 10;
+
+
+
+export const PortalSubmitRequestBody = zod.object({
+  "type": zod.enum(['loa', 'promotion', 'issue', 'ticket']),
+  "message": zod.string().min(portalSubmitRequestBodyMessageMin)
 })
 
 

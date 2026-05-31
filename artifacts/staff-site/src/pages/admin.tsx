@@ -29,6 +29,7 @@ import { useToast } from "@/hooks/use-toast";
 import {
   Plus, Pencil, Trash2, ShieldAlert, Users, Key, Building2, Eye, EyeOff,
   Megaphone, Settings, Star, Pin, Zap, CalendarClock, Briefcase, Bell,
+  CheckCircle, XCircle, Send,
 } from "lucide-react";
 import { FaDiscord } from "react-icons/fa";
 import { SiRoblox } from "react-icons/si";
@@ -45,13 +46,18 @@ function FormField({ label, id, hint, children }: { label: string; id: string; h
   );
 }
 
-type FormData = Omit<StaffInput, "sortOrder"> & { sortOrder: string };
+type FormData = Omit<StaffInput, "sortOrder" | "shiftsCompleted" | "trainingsCompleted" | "awardsEarned" | "warningCount"> & {
+  sortOrder: string; shiftsCompleted: string; trainingsCompleted: string;
+  awardsEarned: string; warningCount: string;
+};
 
 const emptyForm: FormData = {
   name: "", role: "", department: "", departmentRole: "", bio: "",
   avatarUrl: "", discordUsername: "", discordUrl: "", robloxUsername: "", robloxUrl: "",
   twitterUrl: "", youtubeUrl: "", twitchUrl: "", githubUrl: "", websiteUrl: "",
   sortOrder: "0", isSpotlight: false,
+  shiftsCompleted: "0", trainingsCompleted: "0", awardsEarned: "0", warningCount: "0",
+  timezone: "", favoriteRole: "",
 };
 
 function memberToForm(m: StaffMember): FormData {
@@ -65,6 +71,11 @@ function memberToForm(m: StaffMember): FormData {
     twitchUrl: m.twitchUrl ?? "", githubUrl: m.githubUrl ?? "",
     websiteUrl: m.websiteUrl ?? "", sortOrder: String(m.sortOrder ?? 0),
     isSpotlight: m.isSpotlight,
+    shiftsCompleted: String(m.shiftsCompleted ?? 0),
+    trainingsCompleted: String(m.trainingsCompleted ?? 0),
+    awardsEarned: String(m.awardsEarned ?? 0),
+    warningCount: String(m.warningCount ?? 0),
+    timezone: m.timezone ?? "", favoriteRole: m.favoriteRole ?? "",
   };
 }
 
@@ -80,6 +91,11 @@ function formToInput(f: FormData): StaffInput {
     twitchUrl: clean(f.twitchUrl ?? ""), githubUrl: clean(f.githubUrl ?? ""),
     websiteUrl: clean(f.websiteUrl ?? ""), sortOrder: parseInt(f.sortOrder, 10) || 0,
     isSpotlight: f.isSpotlight,
+    shiftsCompleted: parseInt(f.shiftsCompleted, 10) || 0,
+    trainingsCompleted: parseInt(f.trainingsCompleted, 10) || 0,
+    awardsEarned: parseInt(f.awardsEarned, 10) || 0,
+    warningCount: parseInt(f.warningCount, 10) || 0,
+    timezone: clean(f.timezone ?? ""), favoriteRole: clean(f.favoriteRole ?? ""),
   };
 }
 
@@ -200,6 +216,33 @@ function StaffForm({ open, onClose, editing }: { open: boolean; onClose: () => v
               </FormField>
               <FormField label="Profile URL" id="robloxUrl">
                 <Input id="robloxUrl" value={form.robloxUrl} onChange={set("robloxUrl")} placeholder="https://www.roblox.com/users/..." className="bg-background border-white/10" />
+              </FormField>
+            </div>
+          </div>
+
+          {/* Staff Stats */}
+          <div className="rounded-xl border border-white/10 bg-card/30 p-4 space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">Staff Statistics</p>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Shifts Completed" id="shiftsCompleted">
+                <Input id="shiftsCompleted" type="number" min="0" value={form.shiftsCompleted} onChange={set("shiftsCompleted")} className="bg-background border-white/10" />
+              </FormField>
+              <FormField label="Trainings Completed" id="trainingsCompleted">
+                <Input id="trainingsCompleted" type="number" min="0" value={form.trainingsCompleted} onChange={set("trainingsCompleted")} className="bg-background border-white/10" />
+              </FormField>
+              <FormField label="Awards Earned" id="awardsEarned">
+                <Input id="awardsEarned" type="number" min="0" value={form.awardsEarned} onChange={set("awardsEarned")} className="bg-background border-white/10" />
+              </FormField>
+              <FormField label="Warning Count" id="warningCount">
+                <Input id="warningCount" type="number" min="0" value={form.warningCount} onChange={set("warningCount")} className="bg-background border-white/10" />
+              </FormField>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Timezone" id="timezone">
+                <Input id="timezone" value={form.timezone ?? ""} onChange={set("timezone")} placeholder="e.g. EST, PST, GMT+1" className="bg-background border-white/10" />
+              </FormField>
+              <FormField label="Favorite Role" id="favoriteRole">
+                <Input id="favoriteRole" value={form.favoriteRole ?? ""} onChange={set("favoriteRole")} placeholder="e.g. Chef, Host" className="bg-background border-white/10" />
               </FormField>
             </div>
           </div>
@@ -523,6 +566,266 @@ function AnnouncementsTab() {
   );
 }
 
+// ── Events Tab ────────────────────────────────────────────────────────────────
+
+type AdminEvent = {
+  id: number; title: string; description: string | null; type: string;
+  startAt: string; endAt: string | null; location: string | null; createdAt: string;
+};
+
+const EVENT_TYPES_ADMIN = [
+  { value: "general", label: "General" },
+  { value: "training", label: "Training" },
+  { value: "shift", label: "Shift" },
+  { value: "meeting", label: "Meeting" },
+  { value: "community", label: "Community" },
+];
+
+const EVENT_TYPE_COLORS: Record<string, string> = {
+  training: "text-blue-400 bg-blue-400/10 border-blue-400/20",
+  shift: "text-green-400 bg-green-400/10 border-green-400/20",
+  meeting: "text-purple-400 bg-purple-400/10 border-purple-400/20",
+  community: "text-orange-400 bg-orange-400/10 border-orange-400/20",
+  general: "text-primary bg-primary/10 border-primary/20",
+};
+
+function EventsTab() {
+  const { toast } = useToast();
+  const [events, setEvents] = useState<AdminEvent[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [formOpen, setFormOpen] = useState(false);
+  const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ title: "", description: "", type: "general", startAt: "", endAt: "", location: "" });
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/events");
+      if (res.ok) setEvents(await res.json());
+    } finally { setLoading(false); }
+  };
+
+  React.useEffect(() => { load(); }, []);
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!form.title.trim() || !form.startAt) return;
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/events", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      if (res.ok) {
+        toast({ title: "Event created" });
+        setFormOpen(false);
+        setForm({ title: "", description: "", type: "general", startAt: "", endAt: "", location: "" });
+        await load();
+      } else { toast({ title: "Failed to create event", variant: "destructive" }); }
+    } finally { setSaving(false); }
+  };
+
+  const handleDelete = async (id: number) => {
+    const res = await fetch(`/api/admin/events/${id}`, { method: "DELETE" });
+    if (res.ok) { toast({ title: "Event deleted" }); await load(); }
+    else { toast({ title: "Failed to delete", variant: "destructive" }); }
+    setDeletingId(null);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-bold text-white">Upcoming Events</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">Schedule events visible to all staff in the portal.</p>
+        </div>
+        <Button onClick={() => setFormOpen(true)} className="bg-primary text-white">
+          <Plus className="w-4 h-4 mr-2" />Add Event
+        </Button>
+      </div>
+
+      <Dialog open={formOpen} onOpenChange={(v) => !v && setFormOpen(false)}>
+        <DialogContent className="bg-card border-white/10 max-w-lg">
+          <DialogHeader><DialogTitle className="text-white">Create Event</DialogTitle></DialogHeader>
+          <form onSubmit={handleCreate} className="space-y-4">
+            <FormField label="Title" id="ev_title">
+              <Input id="ev_title" value={form.title} onChange={(e) => setForm((p) => ({ ...p, title: e.target.value }))} className="bg-background border-white/10" required />
+            </FormField>
+            <FormField label="Type" id="ev_type">
+              <Select value={form.type} onValueChange={(v) => setForm((p) => ({ ...p, type: v }))}>
+                <SelectTrigger className="bg-background border-white/10"><SelectValue /></SelectTrigger>
+                <SelectContent className="bg-card border-white/10">
+                  {EVENT_TYPES_ADMIN.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </FormField>
+            <div className="grid grid-cols-2 gap-3">
+              <FormField label="Start" id="ev_start">
+                <Input id="ev_start" type="datetime-local" value={form.startAt} onChange={(e) => setForm((p) => ({ ...p, startAt: e.target.value }))} className="bg-background border-white/10" required />
+              </FormField>
+              <FormField label="End (optional)" id="ev_end">
+                <Input id="ev_end" type="datetime-local" value={form.endAt} onChange={(e) => setForm((p) => ({ ...p, endAt: e.target.value }))} className="bg-background border-white/10" />
+              </FormField>
+            </div>
+            <FormField label="Location (optional)" id="ev_loc">
+              <Input id="ev_loc" value={form.location} onChange={(e) => setForm((p) => ({ ...p, location: e.target.value }))} placeholder="e.g. Roblox Server #3" className="bg-background border-white/10" />
+            </FormField>
+            <FormField label="Description (optional)" id="ev_desc">
+              <Textarea id="ev_desc" value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} rows={3} className="bg-background border-white/10 resize-none" />
+            </FormField>
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={() => setFormOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={saving || !form.title.trim() || !form.startAt} className="bg-primary text-white">
+                {saving ? "Creating…" : "Create Event"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {loading ? (
+        <div className="space-y-2">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-20 rounded-xl" />)}</div>
+      ) : events.length === 0 ? (
+        <div className="flex flex-col items-center gap-4 py-16 text-center rounded-2xl border border-dashed border-white/10">
+          <CalendarClock className="w-10 h-10 text-primary/40" />
+          <p className="text-sm text-muted-foreground">No events scheduled yet.</p>
+          <Button onClick={() => setFormOpen(true)} className="bg-primary text-white"><Plus className="w-4 h-4 mr-2" />Schedule First Event</Button>
+        </div>
+      ) : (
+        <div className="space-y-2">
+          {events.map((ev) => (
+            <div key={ev.id} className="rounded-xl border border-white/10 bg-card/40 px-4 py-3 flex items-start gap-3">
+              <span className={`rounded-lg border px-2 py-0.5 text-[10px] font-bold mt-0.5 shrink-0 uppercase tracking-wide ${EVENT_TYPE_COLORS[ev.type] ?? EVENT_TYPE_COLORS.general}`}>
+                {ev.type}
+              </span>
+              <div className="flex-1 min-w-0">
+                <p className="font-semibold text-white text-sm">{ev.title}</p>
+                <p className="text-xs text-muted-foreground">
+                  {new Date(ev.startAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}
+                  {ev.endAt && ` — ${new Date(ev.endAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`}
+                </p>
+                {ev.location && <p className="text-xs text-muted-foreground/70">📍 {ev.location}</p>}
+                {ev.description && <p className="text-xs text-muted-foreground/60 line-clamp-1 mt-0.5">{ev.description}</p>}
+              </div>
+              <Button variant="ghost" size="icon" onClick={() => setDeletingId(ev.id)} className="text-muted-foreground hover:text-destructive h-8 w-8 shrink-0">
+                <Trash2 className="w-4 h-4" />
+              </Button>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <AlertDialog open={deletingId !== null} onOpenChange={(v) => !v && setDeletingId(null)}>
+        <AlertDialogContent className="bg-card border-white/10">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="text-white">Delete Event?</AlertDialogTitle>
+            <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="border-white/10 text-white">Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => deletingId !== null && handleDelete(deletingId)} className="bg-destructive text-white">Delete</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+// ── Requests Tab ──────────────────────────────────────────────────────────────
+
+type AdminRequest = {
+  id: number; staffId: number; staffName: string | null;
+  type: string; message: string; status: string; createdAt: string;
+};
+
+const REQUEST_LABELS_ADMIN: Record<string, string> = {
+  loa: "Leave of Absence", promotion: "Promotion Request",
+  issue: "Report Issue", ticket: "Support Ticket",
+};
+
+const REQUEST_STATUS_COLORS: Record<string, string> = {
+  pending: "text-yellow-400 border-yellow-400/30 bg-yellow-400/10",
+  approved: "text-green-400 border-green-400/30 bg-green-400/10",
+  denied: "text-red-400 border-red-400/30 bg-red-400/10",
+};
+
+function RequestsTab() {
+  const { toast } = useToast();
+  const [requests, setRequests] = useState<AdminRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/admin/requests");
+      if (res.ok) setRequests(await res.json());
+    } finally { setLoading(false); }
+  };
+
+  React.useEffect(() => { load(); }, []);
+
+  const updateStatus = async (id: number, status: string) => {
+    const res = await fetch(`/api/admin/requests/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    if (res.ok) { toast({ title: `Request ${status}` }); await load(); }
+    else { toast({ title: "Failed to update", variant: "destructive" }); }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h2 className="text-lg font-bold text-white">Staff Requests</h2>
+        <p className="text-xs text-muted-foreground mt-0.5">Review LOA, promotion, and support requests from staff.</p>
+      </div>
+
+      {loading ? (
+        <div className="space-y-2">{[1, 2, 3].map((i) => <Skeleton key={i} className="h-24 rounded-xl" />)}</div>
+      ) : requests.length === 0 ? (
+        <div className="flex flex-col items-center gap-4 py-16 text-center rounded-2xl border border-dashed border-white/10">
+          <Send className="w-10 h-10 text-primary/40" />
+          <p className="text-sm text-muted-foreground">No requests submitted yet.</p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {requests.map((r) => (
+            <div key={r.id} className="rounded-xl border border-white/10 bg-card/40 p-4 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <p className="font-semibold text-white text-sm">{REQUEST_LABELS_ADMIN[r.type] ?? r.type}</p>
+                    <span className={`text-xs font-bold px-1.5 py-0.5 rounded border ${REQUEST_STATUS_COLORS[r.status] ?? REQUEST_STATUS_COLORS.pending}`}>
+                      {r.status}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {r.staffName ?? `Staff #${r.staffId}`} · {new Date(r.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                  </p>
+                </div>
+              </div>
+              <p className="text-sm text-white/70 bg-background/40 rounded-lg px-3 py-2 leading-relaxed">{r.message}</p>
+              {r.status === "pending" && (
+                <div className="flex gap-2">
+                  <Button size="sm" onClick={() => updateStatus(r.id, "approved")} className="bg-green-600 hover:bg-green-500 text-white h-7 text-xs">
+                    <CheckCircle className="w-3.5 h-3.5 mr-1" />Approve
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={() => updateStatus(r.id, "denied")} className="border border-red-500/30 text-red-400 hover:bg-red-500/10 h-7 text-xs">
+                    <XCircle className="w-3.5 h-3.5 mr-1" />Deny
+                  </Button>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Settings Tab ──────────────────────────────────────────────────────────────
 
 function SettingsTab() {
@@ -596,6 +899,26 @@ function SettingsTab() {
         </FormField>
         <FormField label="Hiring Description" id="hiring_description">
           <Textarea id="hiring_description" value={form.hiring_description ?? ""} onChange={set("hiring_description")} rows={3} className="bg-background border-white/10 resize-none" />
+        </FormField>
+      </div>
+
+      {/* Staff Portal Resources */}
+      <div className="space-y-4">
+        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Staff Portal Resources</p>
+        <FormField label="Staff Handbook URL" id="staff_handbook_url">
+          <Input id="staff_handbook_url" value={form.staff_handbook_url ?? ""} onChange={set("staff_handbook_url")} placeholder="https://docs.google.com/..." className="bg-background border-white/10" />
+        </FormField>
+        <FormField label="Training Guide URL" id="training_guide_url">
+          <Input id="training_guide_url" value={form.training_guide_url ?? ""} onChange={set("training_guide_url")} placeholder="https://..." className="bg-background border-white/10" />
+        </FormField>
+        <FormField label="Rulebook URL" id="rulebook_url">
+          <Input id="rulebook_url" value={form.rulebook_url ?? ""} onChange={set("rulebook_url")} placeholder="https://..." className="bg-background border-white/10" />
+        </FormField>
+        <FormField label="Staff Discord Channel URL" id="discord_staff_url">
+          <Input id="discord_staff_url" value={form.discord_staff_url ?? ""} onChange={set("discord_staff_url")} placeholder="https://discord.com/channels/..." className="bg-background border-white/10" />
+        </FormField>
+        <FormField label="Application Form URL" id="application_form_url">
+          <Input id="application_form_url" value={form.application_form_url ?? ""} onChange={set("application_form_url")} placeholder="https://forms.google.com/..." className="bg-background border-white/10" />
         </FormField>
       </div>
 
@@ -784,12 +1107,18 @@ export default function Admin() {
         <p className="mt-1 text-sm text-muted-foreground">Manage staff, announcements, and site settings.</p>
       </div>
       <Tabs defaultValue="staff">
-        <TabsList className="bg-card/50 border border-white/10">
+        <TabsList className="bg-card/50 border border-white/10 flex-wrap h-auto">
           <TabsTrigger value="staff" className="data-[state=active]:bg-primary/20 data-[state=active]:text-primary">
             <Users className="w-3.5 h-3.5 mr-1.5" /> Staff
           </TabsTrigger>
           <TabsTrigger value="announcements" className="data-[state=active]:bg-primary/20 data-[state=active]:text-primary">
             <Megaphone className="w-3.5 h-3.5 mr-1.5" /> Announcements
+          </TabsTrigger>
+          <TabsTrigger value="events" className="data-[state=active]:bg-primary/20 data-[state=active]:text-primary">
+            <CalendarClock className="w-3.5 h-3.5 mr-1.5" /> Events
+          </TabsTrigger>
+          <TabsTrigger value="requests" className="data-[state=active]:bg-primary/20 data-[state=active]:text-primary">
+            <Send className="w-3.5 h-3.5 mr-1.5" /> Requests
           </TabsTrigger>
           <TabsTrigger value="settings" className="data-[state=active]:bg-primary/20 data-[state=active]:text-primary">
             <Settings className="w-3.5 h-3.5 mr-1.5" /> Settings
@@ -800,6 +1129,8 @@ export default function Admin() {
         </TabsList>
         <TabsContent value="staff" className="mt-6"><StaffTab /></TabsContent>
         <TabsContent value="announcements" className="mt-6"><AnnouncementsTab /></TabsContent>
+        <TabsContent value="events" className="mt-6"><EventsTab /></TabsContent>
+        <TabsContent value="requests" className="mt-6"><RequestsTab /></TabsContent>
         <TabsContent value="settings" className="mt-6"><SettingsTab /></TabsContent>
         <TabsContent value="access" className="mt-6"><AccessTab /></TabsContent>
       </Tabs>

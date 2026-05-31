@@ -26,4 +26,10 @@ export interface StaffInput {
   websiteUrl?: string;
   sortOrder?: number;
   isSpotlight?: boolean;
+  shiftsCompleted?: number;
+  trainingsCompleted?: number;
+  awardsEarned?: number;
+  warningCount?: number;
+  timezone?: string;
+  favoriteRole?: string;
 }

@@ -1,10 +1,10 @@
-# [Project name]
+# Macco's Restaurant
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+Staff directory, portal, and admin panel for Macco's Restaurant — a Roblox restaurant community.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server (port 8080)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
@@ -19,18 +19,40 @@ _Replace the heading above with the project's name, and this line with one sente
 - Validation: Zod (`zod/v4`), `drizzle-zod`
 - API codegen: Orval (from OpenAPI spec)
 - Build: esbuild (CJS bundle)
+- Frontend: React + Vite + Tailwind + shadcn/ui
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `lib/db/src/schema/` — Drizzle schema (source of truth for DB shape)
+  - `staff.ts` — staff table (includes portal stat columns: shiftsCompleted, trainingsCompleted, awardsEarned, warningCount, timezone, favoriteRole)
+  - `events.ts` — events table (title, description, date, location, createdBy)
+  - `portal-requests.ts` — LOA / promotion / issue requests from staff
+  - `settings.ts`, `announcements.ts`
+- `lib/api-spec/openapi.yaml` — OpenAPI spec (source of truth for API contract)
+- `artifacts/api-server/src/routes/` — Express route handlers
+  - `staff.ts`, `portal.ts`, `admin-events.ts`, `settings.ts`, `announcements.ts`
+- `artifacts/staff-site/src/pages/` — React pages
+  - `admin.tsx` — admin panel (staff, announcements, settings, events, requests tabs)
+  - `portal-dashboard.tsx` — staff portal (overview, profile, actions, recognition, resources)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- **Contract-first API**: OpenAPI spec → Orval codegen → typed React Query hooks + Zod validators. Never hand-write fetch calls on the client.
+- **Session-based portal auth**: Staff log in with username + password stored in the `staff` table. Session stored server-side via express-session. Admin uses Discord OAuth.
+- **Admin routes use plain fetch**: Admin-facing mutations (events, requests) use direct `fetch()` rather than generated hooks, matching the existing allowlist pattern.
+- **`createdAt` serialization**: Drizzle returns `Date` objects; all route serializers call `.toISOString()` explicitly before JSON responses.
+- **Express 5 wildcards**: Catch-all routes use `/{*splat}` syntax; `req.params.id` may be `string | string[]` — always guard with `Array.isArray`.
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- **Public staff directory** (`/`) — searchable/filterable list of all staff members with role badges and social links
+- **Staff portal** (`/portal`) — password-protected dashboard with 5 tabs:
+  - *Overview*: stat cards, announcements feed, upcoming events
+  - *Profile*: view personal profile info
+  - *Actions*: submit LOA / promotion / issue requests; view request history
+  - *Recognition*: spotlighted staff leaderboard
+  - *Resources*: configurable links (handbook, training guide, rulebook, Discord, application form)
+- **Admin panel** (`/admin`) — Discord OAuth protected; manage staff, announcements, settings, events, and staff requests
 
 ## User preferences
 
@@ -38,7 +60,9 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Always run `pnpm run typecheck:libs` then `pnpm --filter @workspace/api-spec run codegen` after editing `openapi.yaml` — in that order.
+- Settings keys for portal resources: `staff_handbook_url`, `training_guide_url`, `rulebook_url`, `discord_staff_url`, `application_form_url`.
+- Portal session fields: `staffId`, `oauthState`, `adminDiscordId`, `adminDiscordUsername`, `adminDiscordAvatar`.
 
 ## Pointers
 

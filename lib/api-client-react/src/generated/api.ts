@@ -23,12 +23,16 @@ import type {
   Announcement,
   AnnouncementInput,
   HealthStatus,
+  PortalEvent,
   PortalLoginInput,
   PortalSession,
+  RecognizedStaff,
   SetPasswordInput,
   SiteSettings,
   StaffInput,
   StaffMember,
+  StaffRequest,
+  StaffRequestInput,
   StaffStats,
   StaffUpdate
 } from './api.schemas';
@@ -1291,5 +1295,307 @@ export const usePortalSetPassword = <TError = ErrorType<void>,
         TContext
       > => {
       return useMutation(getPortalSetPasswordMutationOptions(options));
+    }
+
+export const getPortalListEventsUrl = () => {
+
+
+
+
+  return `/api/portal/events`
+}
+
+/**
+ * @summary List upcoming events
+ */
+export const portalListEvents = async ( options?: RequestInit): Promise<PortalEvent[]> => {
+
+  return customFetch<PortalEvent[]>(getPortalListEventsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getPortalListEventsQueryKey = () => {
+    return [
+    `/api/portal/events`
+    ] as const;
+    }
+
+
+export const getPortalListEventsQueryOptions = <TData = Awaited<ReturnType<typeof portalListEvents>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof portalListEvents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPortalListEventsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof portalListEvents>>> = ({ signal }) => portalListEvents({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof portalListEvents>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type PortalListEventsQueryResult = NonNullable<Awaited<ReturnType<typeof portalListEvents>>>
+export type PortalListEventsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List upcoming events
+ */
+
+export function usePortalListEvents<TData = Awaited<ReturnType<typeof portalListEvents>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof portalListEvents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getPortalListEventsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getPortalRecognitionUrl = () => {
+
+
+
+
+  return `/api/portal/recognition`
+}
+
+/**
+ * @summary Get staff recognition (spotlight members)
+ */
+export const portalRecognition = async ( options?: RequestInit): Promise<RecognizedStaff[]> => {
+
+  return customFetch<RecognizedStaff[]>(getPortalRecognitionUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getPortalRecognitionQueryKey = () => {
+    return [
+    `/api/portal/recognition`
+    ] as const;
+    }
+
+
+export const getPortalRecognitionQueryOptions = <TData = Awaited<ReturnType<typeof portalRecognition>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof portalRecognition>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPortalRecognitionQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof portalRecognition>>> = ({ signal }) => portalRecognition({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof portalRecognition>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type PortalRecognitionQueryResult = NonNullable<Awaited<ReturnType<typeof portalRecognition>>>
+export type PortalRecognitionQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get staff recognition (spotlight members)
+ */
+
+export function usePortalRecognition<TData = Awaited<ReturnType<typeof portalRecognition>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof portalRecognition>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getPortalRecognitionQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getPortalMyRequestsUrl = () => {
+
+
+
+
+  return `/api/portal/requests`
+}
+
+/**
+ * @summary Get current staff member's submitted requests
+ */
+export const portalMyRequests = async ( options?: RequestInit): Promise<StaffRequest[]> => {
+
+  return customFetch<StaffRequest[]>(getPortalMyRequestsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getPortalMyRequestsQueryKey = () => {
+    return [
+    `/api/portal/requests`
+    ] as const;
+    }
+
+
+export const getPortalMyRequestsQueryOptions = <TData = Awaited<ReturnType<typeof portalMyRequests>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof portalMyRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getPortalMyRequestsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof portalMyRequests>>> = ({ signal }) => portalMyRequests({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof portalMyRequests>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type PortalMyRequestsQueryResult = NonNullable<Awaited<ReturnType<typeof portalMyRequests>>>
+export type PortalMyRequestsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get current staff member's submitted requests
+ */
+
+export function usePortalMyRequests<TData = Awaited<ReturnType<typeof portalMyRequests>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof portalMyRequests>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getPortalMyRequestsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getPortalSubmitRequestUrl = () => {
+
+
+
+
+  return `/api/portal/requests`
+}
+
+/**
+ * @summary Submit a staff request (LOA, promotion, issue)
+ */
+export const portalSubmitRequest = async (staffRequestInput: StaffRequestInput, options?: RequestInit): Promise<StaffRequest> => {
+
+  return customFetch<StaffRequest>(getPortalSubmitRequestUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      staffRequestInput,)
+  }
+);}
+
+
+
+
+export const getPortalSubmitRequestMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof portalSubmitRequest>>, TError,{data: BodyType<StaffRequestInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof portalSubmitRequest>>, TError,{data: BodyType<StaffRequestInput>}, TContext> => {
+
+const mutationKey = ['portalSubmitRequest'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof portalSubmitRequest>>, {data: BodyType<StaffRequestInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  portalSubmitRequest(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PortalSubmitRequestMutationResult = NonNullable<Awaited<ReturnType<typeof portalSubmitRequest>>>
+    export type PortalSubmitRequestMutationBody = BodyType<StaffRequestInput>
+    export type PortalSubmitRequestMutationError = ErrorType<void>
+
+    /**
+ * @summary Submit a staff request (LOA, promotion, issue)
+ */
+export const usePortalSubmitRequest = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof portalSubmitRequest>>, TError,{data: BodyType<StaffRequestInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof portalSubmitRequest>>,
+        TError,
+        {data: BodyType<StaffRequestInput>},
+        TContext
+      > => {
+      return useMutation(getPortalSubmitRequestMutationOptions(options));
     }
 

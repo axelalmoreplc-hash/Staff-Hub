@@ -299,6 +299,70 @@ paths:
         "404":
           description: Staff member not found
 
+  /portal/events:
+    get:
+      operationId: portalListEvents
+      tags: [portal]
+      summary: List upcoming events
+      responses:
+        "200":
+          description: List of upcoming events
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PortalEvent"
+
+  /portal/recognition:
+    get:
+      operationId: portalRecognition
+      tags: [portal]
+      summary: Get staff recognition (spotlight members)
+      responses:
+        "200":
+          description: List of recognized staff
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RecognizedStaff"
+
+  /portal/requests:
+    get:
+      operationId: portalMyRequests
+      tags: [portal]
+      summary: Get current staff member's submitted requests
+      responses:
+        "200":
+          description: List of requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StaffRequest"
+    post:
+      operationId: portalSubmitRequest
+      tags: [portal]
+      summary: Submit a staff request (LOA, promotion, issue)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StaffRequestInput"
+      responses:
+        "201":
+          description: Submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StaffRequest"
+        "400":
+          description: Bad request
+
 components:
   schemas:
     HealthStatus:
@@ -310,7 +374,7 @@ components:
 
     StaffMember:
       type: object
-      required: [id, name, role, createdAt, isSpotlight, portalEnabled]
+      required: [id, name, role, createdAt, isSpotlight, portalEnabled, shiftsCompleted, trainingsCompleted, awardsEarned, warningCount]
       properties:
         id:
           type: integer
@@ -352,6 +416,18 @@ components:
           type: ["string", "null"]
         portalEnabled:
           type: boolean
+        shiftsCompleted:
+          type: integer
+        trainingsCompleted:
+          type: integer
+        awardsEarned:
+          type: integer
+        warningCount:
+          type: integer
+        timezone:
+          type: ["string", "null"]
+        favoriteRole:
+          type: ["string", "null"]
         createdAt:
           type: string
 
@@ -395,6 +471,18 @@ components:
           type: integer
         isSpotlight:
           type: boolean
+        shiftsCompleted:
+          type: integer
+        trainingsCompleted:
+          type: integer
+        awardsEarned:
+          type: integer
+        warningCount:
+          type: integer
+        timezone:
+          type: string
+        favoriteRole:
+          type: string
 
     StaffUpdate:
       type: object
@@ -435,6 +523,18 @@ components:
           type: integer
         isSpotlight:
           type: boolean
+        shiftsCompleted:
+          type: integer
+        trainingsCompleted:
+          type: integer
+        awardsEarned:
+          type: integer
+        warningCount:
+          type: integer
+        timezone:
+          type: string
+        favoriteRole:
+          type: string
 
     StaffStats:
       type: object
@@ -503,6 +603,16 @@ components:
           type: string
         hiring_description:
           type: string
+        staff_handbook_url:
+          type: string
+        training_guide_url:
+          type: string
+        rulebook_url:
+          type: string
+        discord_staff_url:
+          type: string
+        application_form_url:
+          type: string
 
     PortalLoginInput:
       type: object
@@ -515,7 +625,7 @@ components:
 
     PortalSession:
       type: object
-      required: [id, name, role, createdAt]
+      required: [id, name, role, createdAt, shiftsCompleted, trainingsCompleted, awardsEarned, warningCount]
       properties:
         id:
           type: integer
@@ -551,6 +661,20 @@ components:
           type: ["string", "null"]
         portalUsername:
           type: ["string", "null"]
+        shiftsCompleted:
+          type: integer
+        trainingsCompleted:
+          type: integer
+        awardsEarned:
+          type: integer
+        warningCount:
+          type: integer
+        timezone:
+          type: ["string", "null"]
+        favoriteRole:
+          type: ["string", "null"]
+        isSpotlight:
+          type: boolean
         createdAt:
           type: string
 
@@ -566,3 +690,71 @@ components:
         password:
           type: string
           minLength: 6
+
+    PortalEvent:
+      type: object
+      required: [id, title, type, startAt, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: ["string", "null"]
+        type:
+          type: string
+        startAt:
+          type: string
+        endAt:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    RecognizedStaff:
+      type: object
+      required: [id, name, role]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        role:
+          type: string
+        department:
+          type: ["string", "null"]
+        avatarUrl:
+          type: ["string", "null"]
+        isSpotlight:
+          type: boolean
+        awardsEarned:
+          type: integer
+
+    StaffRequest:
+      type: object
+      required: [id, staffId, type, message, status, createdAt]
+      properties:
+        id:
+          type: integer
+        staffId:
+          type: integer
+        type:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+
+    StaffRequestInput:
+      type: object
+      required: [type, message]
+      properties:
+        type:
+          type: string
+          enum: [loa, promotion, issue, ticket]
+        message:
+          type: string
+          minLength: 10

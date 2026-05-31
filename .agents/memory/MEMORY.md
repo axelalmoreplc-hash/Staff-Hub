@@ -1,0 +1,1 @@
+- [Macco's Restaurant architecture](maccos-arch.md) — key Express 5/Drizzle/session/codegen gotchas for this project

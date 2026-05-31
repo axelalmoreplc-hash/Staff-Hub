@@ -44,6 +44,14 @@ export interface StaffMember {
   /** @nullable */
   portalUsername?: string | null;
   portalEnabled: boolean;
+  shiftsCompleted: number;
+  trainingsCompleted: number;
+  awardsEarned: number;
+  warningCount: number;
+  /** @nullable */
+  timezone?: string | null;
+  /** @nullable */
+  favoriteRole?: string | null;
   createdAt: string;
 }
 
@@ -67,6 +75,12 @@ export interface StaffInput {
   websiteUrl?: string;
   sortOrder?: number;
   isSpotlight?: boolean;
+  shiftsCompleted?: number;
+  trainingsCompleted?: number;
+  awardsEarned?: number;
+  warningCount?: number;
+  timezone?: string;
+  favoriteRole?: string;
 }
 
 export interface StaffUpdate {
@@ -89,6 +103,12 @@ export interface StaffUpdate {
   websiteUrl?: string;
   sortOrder?: number;
   isSpotlight?: boolean;
+  shiftsCompleted?: number;
+  trainingsCompleted?: number;
+  awardsEarned?: number;
+  warningCount?: number;
+  timezone?: string;
+  favoriteRole?: string;
 }
 
 export type StaffStatsRoleBreakdownItem = {
@@ -137,6 +157,11 @@ export interface SiteSettings {
   description?: string;
   hiring_open?: string;
   hiring_description?: string;
+  staff_handbook_url?: string;
+  training_guide_url?: string;
+  rulebook_url?: string;
+  discord_staff_url?: string;
+  application_form_url?: string;
 }
 
 export interface PortalLoginInput {
@@ -176,6 +201,15 @@ export interface PortalSession {
   websiteUrl?: string | null;
   /** @nullable */
   portalUsername?: string | null;
+  shiftsCompleted: number;
+  trainingsCompleted: number;
+  awardsEarned: number;
+  warningCount: number;
+  /** @nullable */
+  timezone?: string | null;
+  /** @nullable */
+  favoriteRole?: string | null;
+  isSpotlight?: boolean;
   createdAt: string;
 }
 
@@ -185,5 +219,56 @@ export interface SetPasswordInput {
   username: string;
   /** @minLength 6 */
   password: string;
+}
+
+export interface PortalEvent {
+  id: number;
+  title: string;
+  /** @nullable */
+  description?: string | null;
+  type: string;
+  startAt: string;
+  /** @nullable */
+  endAt?: string | null;
+  /** @nullable */
+  location?: string | null;
+  createdAt: string;
+}
+
+export interface RecognizedStaff {
+  id: number;
+  name: string;
+  role: string;
+  /** @nullable */
+  department?: string | null;
+  /** @nullable */
+  avatarUrl?: string | null;
+  isSpotlight?: boolean;
+  awardsEarned?: number;
+}
+
+export interface StaffRequest {
+  id: number;
+  staffId: number;
+  type: string;
+  message: string;
+  status: string;
+  createdAt: string;
+}
+
+export type StaffRequestInputType = typeof StaffRequestInputType[keyof typeof StaffRequestInputType];
+
+
+export const StaffRequestInputType = {
+  loa: 'loa',
+  promotion: 'promotion',
+  issue: 'issue',
+  ticket: 'ticket',
+} as const;
+
+export interface StaffRequestInput {
+  type: StaffRequestInputType;
+  /** @minLength 10 */
+  message: string;
 }
 

@@ -41,5 +41,13 @@ export interface StaffMember {
   /** @nullable */
   portalUsername?: string | null;
   portalEnabled: boolean;
+  shiftsCompleted: number;
+  trainingsCompleted: number;
+  awardsEarned: number;
+  warningCount: number;
+  /** @nullable */
+  timezone?: string | null;
+  /** @nullable */
+  favoriteRole?: string | null;
   createdAt: string;
 }

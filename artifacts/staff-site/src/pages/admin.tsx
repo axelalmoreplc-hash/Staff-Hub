@@ -606,6 +606,174 @@ function SettingsTab() {
   );
 }
 
+// ── Access Tab (Admin Allowlist) ──────────────────────────────────────────────
+
+type AllowlistEntry = {
+  discordId: string;
+  discordUsername: string;
+  discordAvatar: string | null;
+  addedAt: string;
+};
+
+function AccessTab() {
+  const { toast } = useToast();
+  const [entries, setEntries] = useState<AllowlistEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [newId, setNewId] = useState("");
+  const [newName, setNewName] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [removingId, setRemovingId] = useState<string | null>(null);
+
+  const load = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/auth/admin/allowlist");
+      if (res.ok) setEntries(await res.json());
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  React.useEffect(() => { load(); }, []);
+
+  const handleAdd = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newId.trim() || !newName.trim()) return;
+    setAdding(true);
+    try {
+      const res = await fetch("/api/auth/admin/allowlist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ discordId: newId.trim(), discordUsername: newName.trim() }),
+      });
+      if (res.ok) {
+        toast({ title: "User added to admin access" });
+        setNewId(""); setNewName("");
+        await load();
+      } else {
+        toast({ title: "Failed to add user", variant: "destructive" });
+      }
+    } finally {
+      setAdding(false);
+    }
+  };
+
+  const handleRemove = async (discordId: string) => {
+    setRemovingId(discordId);
+    try {
+      const res = await fetch(`/api/auth/admin/allowlist/${discordId}`, { method: "DELETE" });
+      if (res.ok) {
+        toast({ title: "User removed" });
+        setEntries((prev) => prev.filter((e) => e.discordId !== discordId));
+      } else {
+        toast({ title: "Failed to remove user", variant: "destructive" });
+      }
+    } finally {
+      setRemovingId(null);
+    }
+  };
+
+  return (
+    <div className="space-y-6 max-w-xl">
+      <div className="rounded-xl border border-[#5865F2]/20 bg-[#5865F2]/5 p-4 space-y-1">
+        <p className="text-sm font-semibold text-white">How access works</p>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Anyone on this list can sign in with Discord and access the admin panel — regardless of their server roles. People with the configured admin roles can also always get in.
+        </p>
+        <p className="text-xs text-muted-foreground/60 mt-1">
+          To find a Discord User ID: open Discord → User Settings → Advanced → enable Developer Mode, then right-click any user and choose "Copy User ID".
+        </p>
+      </div>
+
+      {/* Add form */}
+      <form onSubmit={handleAdd} className="space-y-3">
+        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Add Person</p>
+        <div className="grid grid-cols-2 gap-3">
+          <FormField label="Discord User ID" id="newId">
+            <Input
+              id="newId"
+              value={newId}
+              onChange={(e) => setNewId(e.target.value)}
+              placeholder="e.g. 123456789012345678"
+              className="bg-background border-white/10"
+            />
+          </FormField>
+          <FormField label="Display Name" id="newName" hint="Their Discord username">
+            <Input
+              id="newName"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              placeholder="e.g. Niki"
+              className="bg-background border-white/10"
+            />
+          </FormField>
+        </div>
+        <Button
+          type="submit"
+          disabled={adding || !newId.trim() || !newName.trim()}
+          className="bg-primary text-white"
+        >
+          <Plus className="w-4 h-4 mr-2" />
+          {adding ? "Adding..." : "Add to Admin Access"}
+        </Button>
+      </form>
+
+      {/* Current list */}
+      <div className="space-y-3">
+        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+          Current Access List
+          {entries.length > 0 && (
+            <span className="ml-2 text-primary font-bold">{entries.length}</span>
+          )}
+        </p>
+        {loading ? (
+          <div className="space-y-2">
+            {[1, 2].map((i) => <Skeleton key={i} className="h-14 rounded-xl" />)}
+          </div>
+        ) : entries.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-white/10 py-10 text-center text-sm text-muted-foreground">
+            No individual users added yet. Anyone with the configured Discord roles can still access admin.
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {entries.map((entry) => (
+              <div
+                key={entry.discordId}
+                className="flex items-center gap-3 rounded-xl border border-white/10 bg-card/50 px-4 py-3"
+              >
+                {entry.discordAvatar ? (
+                  <img
+                    src={entry.discordAvatar}
+                    alt={entry.discordUsername}
+                    className="w-9 h-9 rounded-full border border-white/10 shrink-0"
+                  />
+                ) : (
+                  <div className="w-9 h-9 rounded-full bg-[#5865F2]/20 flex items-center justify-center shrink-0">
+                    <FaDiscord className="w-4 h-4 text-[#5865F2]" />
+                  </div>
+                )}
+                <div className="flex-1 min-w-0">
+                  <p className="font-semibold text-white text-sm truncate">{entry.discordUsername}</p>
+                  <p className="text-xs text-muted-foreground font-mono">{entry.discordId}</p>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => handleRemove(entry.discordId)}
+                  disabled={removingId === entry.discordId}
+                  className="text-muted-foreground hover:text-destructive h-8 w-8 shrink-0"
+                >
+                  <Trash2 className="w-4 h-4" />
+                </Button>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // ── Main Admin Page ───────────────────────────────────────────────────────────
 
 export default function Admin() {
@@ -626,10 +794,14 @@ export default function Admin() {
           <TabsTrigger value="settings" className="data-[state=active]:bg-primary/20 data-[state=active]:text-primary">
             <Settings className="w-3.5 h-3.5 mr-1.5" /> Settings
           </TabsTrigger>
+          <TabsTrigger value="access" className="data-[state=active]:bg-[#5865F2]/20 data-[state=active]:text-[#5865F2]">
+            <FaDiscord className="w-3.5 h-3.5 mr-1.5" /> Access
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="staff" className="mt-6"><StaffTab /></TabsContent>
         <TabsContent value="announcements" className="mt-6"><AnnouncementsTab /></TabsContent>
         <TabsContent value="settings" className="mt-6"><SettingsTab /></TabsContent>
+        <TabsContent value="access" className="mt-6"><AccessTab /></TabsContent>
       </Tabs>
     </div>
   );

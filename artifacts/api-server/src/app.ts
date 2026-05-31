@@ -10,10 +10,6 @@ const app: Express = express();
 declare module "express-session" {
   interface SessionData {
     staffId?: number;
-    oauthState?: string;
-    adminDiscordId?: string;
-    adminDiscordUsername?: string;
-    adminDiscordAvatar?: string | null;
   }
 }
 
